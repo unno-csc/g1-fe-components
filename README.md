@@ -10,9 +10,59 @@ vercel login
 vercel link
 npx vercel@latest --prod --yes
 
-Publicar la version en NPM
+## Publicar y probar en el front
 
-npm publish --access public
+El paquete se publica en GitHub Packages (`https://npm.pkg.github.com/`, definido en `publishConfig` del `package.json`). Hay dos casos:
+
+### Caso 1: publicar una versión nueva
+
+Para que el front pueda actualizar con `yarn add @unno-csc/g1-fe-components@<versión>`.
+
+1. Partir de `develop` actualizado y sin cambios pendientes:
+
+   ```bash
+   git checkout develop
+   git pull origin develop
+   ```
+
+2. Subir `version` en `package.json` (por ejemplo `0.0.94` → `0.0.95`) en un PR y fusionarlo en `develop`. No se puede publicar dos veces la misma versión.
+3. Compilar y verificar:
+
+   ```bash
+   yarn test
+   yarn build
+   npm pack --dry-run   # revisa nombre, versión y archivos incluidos
+   ```
+
+4. Publicar (requiere un token de GitHub con permiso `write:packages` en `~/.npmrc`; se comprueba con `npm whoami --registry=https://npm.pkg.github.com/`):
+
+   ```bash
+   npm publish
+   ```
+
+5. Comprobar que quedó como `latest`:
+
+   ```bash
+   npm view @unno-csc/g1-fe-components dist-tags --registry=https://npm.pkg.github.com/
+   ```
+
+6. Avisar al front la versión publicada para que ejecute `yarn add @unno-csc/g1-fe-components@<versión>` y commitee `package.json` y `yarn.lock` juntos.
+
+### Caso 2: probar cambios en el front sin publicar (.tgz local)
+
+1. Desde la rama con los cambios, generar el paquete:
+
+   ```bash
+   yarn create-package
+   ```
+
+   Esto ejecuta `yarn build` y `yarn pack`, y crea en la raíz un archivo como `unno-csc-g1-fe-components-v0.0.94.tgz`. El `.tgz` no se commitea.
+
+2. Pasar al front la ruta absoluta del archivo. Allí se instala con `yarn add file:<ruta-al-archivo.tgz>`.
+3. Si hay más cambios, volver a generar el paquete **con otro nombre de archivo**. Si no, yarn usa el que tiene en caché y no toma los cambios. Lo recomendado es agregar un sufijo: `unno-csc-g1-fe-components-v0.0.94-a.tgz`, luego `-b`, etc.
+4. Cuando los cambios estén aprobados, publicarlos con el **Caso 1**. El front nunca debe commitear `package.json` ni `yarn.lock` apuntando a un `.tgz`.
+
+> **Si `yarn build` falla con `Cannot find module ...\yarn.js`**: pasa cuando la ruta del usuario tiene caracteres especiales (por ejemplo `ó`). Ejecuta los pasos por separado: `npx rimraf dist && npx tsc && npx vite build && npx tailwindcss -m -i ./src/tailwind-entry.css -o ./dist/styles.css`, y luego `npm pack` en vez de `yarn pack`.
 
 Este paquete contiene componentes de interfaz de usuario reutilizables y personalizables para aplicaciones web basadas en React. Está diseñado para mejorar la productividad y facilitar la implementación de componentes comunes en proyectos que utilizan React y TypeScript.
 
@@ -51,21 +101,7 @@ yarn add @unno-csc/g1-fe-components
 
 ### Instalación de la version local
 
-Para instalar la versión local del paquete se debera generar el paquete con el comando:
-
-```bash
-yarn create-package
-```
-
-esto creara un tgz con el nombre y la version del paquete segun este en el package json en la raiz del proyecto. Es importante que sepas que si cambias algo y generas uno nuevo deberas actualizar el nombre/version, la recomendación es, para tener un control visual entendible, es aumentar alfabeticamente, pro ejemplo:
-
-paquete generado:
-
-`unno-csc-g1-fe-components-v0.0.72.tgz`
-
-Luego de actualizar algo , localmente hablando, mas en el paquete debemos actualizar el nombre a:
-
-`unno-csc-g1-fe-components-v0.0.72-a.tgz` para que la version local se sobreescriba.
+Ver [Caso 2: probar cambios en el front sin publicar](#caso-2-probar-cambios-en-el-front-sin-publicar-tgz-local).
 
 ## Scripts
 
@@ -73,17 +109,17 @@ Este paquete incluye varios scripts útiles para el desarrollo y la gestión del
 
 ### Scripts de desarrollo
 
-`bash yarn storybook`: Inicia el servidor de Storybook para ver y probar los componentes.
+`yarn storybook`: Inicia el servidor de Storybook para ver y probar los componentes.
 
-`bash yarn build-storybook`: Construye la documentación de Storybook.
+`yarn build-storybook`: Construye la documentación de Storybook.
 
-`bash yarn preview`: Previsualiza la aplicación construida.
+`yarn preview`: Previsualiza la aplicación construida.
 
-`bash yarn test`: Ejecuta las pruebas unitarias con Vitest.
+`yarn test`: Ejecuta las pruebas unitarias con Vitest.
 
-`bash yarn test:watch`: Ejecuta Vitest en modo de observación.
+`yarn test:watch`: Ejecuta Vitest en modo de observación.
 
-`bash yarn test:coverage`: Ejecuta las pruebas y genera un informe de cobertura.
+`yarn test:coverage`: Ejecuta las pruebas y genera un informe de cobertura.
 
 ```bash
 95% o más: Excelente, casi todo testeado, muy robusto.
@@ -95,24 +131,24 @@ menos de 85%: Puede ser preocupante, hay áreas sin tests que podrían esconder 
 
 ### Scripts de mantenimiento y limpieza
 
-`bash yarn lint`: Ejecuta ESLint para comprobar el código fuente.
+`yarn lint`: Ejecuta ESLint para comprobar el código fuente.
 
-`bash yarn prettier`: Formatea el código con Prettier.
+`yarn prettier`: Formatea el código con Prettier.
 
-`bash yarn clean`: Elimina los archivos generados en la carpeta dist.
+`yarn clean`: Elimina los archivos generados en la carpeta dist.
 
 Scripts de construcción
-`bash yarn build`: Construye el paquete final, ejecutando los pasos de compilación, optimización de estilos y pruebas.
+`yarn build`: Construye el paquete final, ejecutando los pasos de compilación, optimización de estilos y pruebas.
 
-`bash yarn build-tailwind`: Compila el archivo CSS de Tailwind.
+`yarn build-tailwind`: Compila el archivo CSS de Tailwind.
 
-`bash yarn build-css`: Optimiza y compila los estilos CSS.
+`yarn build-css`: Optimiza y compila los estilos CSS.
 
-`bash yarn build-styles`: Compila y optimiza los estilos utilizando Tailwind y PostCSS.
+`yarn build-styles`: Compila y optimiza los estilos utilizando Tailwind y PostCSS.
 
 Scripts de actualización de versión
 
-`bash yarn create-package`: Crea un paquete comprimido listo para ser distribuido.
+`yarn create-package`: Crea un paquete comprimido listo para ser distribuido.
 
 ### Scripts de construcción del paquete
 
