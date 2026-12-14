@@ -73,6 +73,8 @@ const withPermissions = (Story: React.ComponentType) => {
 			identificationType: 'CC',
 			businessLines: [{ id: 1, name: 'Business Line 1' }],
 			picture: 'https://via.placeholder.com/150',
+			companyId: 1,
+			companies: [{ id: 1, name: 'Empresa principal' }],
 		};
 		setUserInformation(userInfo);
 	}, [setPermissions, setUserInformation]);

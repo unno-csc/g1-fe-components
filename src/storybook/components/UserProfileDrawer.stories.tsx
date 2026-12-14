@@ -40,6 +40,8 @@ const mockUserInformation: IUserInformation = {
 		{ id: 1, code: 'FO_ADMIN', name: 'Administrador Front', moduleId: 10 },
 		{ id: 2, code: 'BO_USER', name: 'Usuario Back', moduleId: 20 },
 	],
+	companyId: 1,
+	companies: [{ id: 1, name: 'Empresa principal' }],
 };
 
 const UserProfileDrawerWithStore = (args: IUserProfileDrawerProps) => {
