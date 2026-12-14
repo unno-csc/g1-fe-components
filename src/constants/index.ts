@@ -140,6 +140,8 @@ export const SELECT_WRAPPER_STYLE = {
 } as const;
 export const MOBILE_SELECT_WRAPPER_CLASSNAME = 'group relative block min-w-0 shrink-0 md:hidden';
 export const MOBILE_SELECT_WRAPPER_STYLE = { width: 32, height: 32 } as const;
+export const HEADER_STATIC_LABEL_CLASSNAME =
+	'h-8 items-center rounded-lg border border-solid border-gray-200 bg-white-100 px-2.5 text-xs font-medium text-gray-800';
 
 export const USER_INFO_WRAPPER_CLASSNAME = 'hidden min-w-0 max-w-[clamp(100px,calc((100vw-360px)/3),220px)] flex-col md:flex';
 

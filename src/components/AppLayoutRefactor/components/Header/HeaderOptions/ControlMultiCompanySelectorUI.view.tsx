@@ -8,6 +8,7 @@ import {
 import { useAppLayoutStore } from "../../store";
 import {
   HEADER_SELECT_CLASSNAME,
+  HEADER_STATIC_LABEL_CLASSNAME,
   MOBILE_SELECT_WRAPPER_CLASSNAME,
   MOBILE_TREE_SELECT_CLASSNAME,
   POPUP_STYLES,
@@ -45,8 +46,22 @@ export const ControlMultiCompanySelectorUI = ({ optionsCompany, loadingAppLayout
     loading: loadingAppLayout,
   };
 
-  if (optionsCompany.length <= 1) {
+  if (optionsCompany.length === 0) {
     return null;
+  }
+
+  if (optionsCompany.length === 1) {
+    const singleCompanyLabel = String(optionsCompany[0]?.label ?? '');
+
+    return (
+      <div
+        className={`flex ${SELECT_WRAPPER_CLASSNAME} ${HEADER_STATIC_LABEL_CLASSNAME}`}
+        style={SELECT_WRAPPER_STYLE}
+        title={singleCompanyLabel}
+      >
+        <span className="block truncate">{singleCompanyLabel}</span>
+      </div>
+    );
   }
 
   return (

@@ -127,6 +127,20 @@ describe('AppLayoutRefactor header selectors', () => {
 		expect(useAppLayoutStore.getState().currentCompany?.value).toBe('2');
 	});
 
+	it('shows the company name without a selector when there is only one company', () => {
+		const options = [{ label: 'Company 1', value: '1' }];
+		render(<ControlMultiCompanySelectorUI optionsCompany={options} loadingAppLayout={false} />);
+
+		expect(screen.getByText('Company 1')).toBeInTheDocument();
+		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+	});
+
+	it('renders nothing when there are no companies', () => {
+		const { container } = render(<ControlMultiCompanySelectorUI optionsCompany={[]} loadingAppLayout={false} />);
+
+		expect(container).toBeEmptyDOMElement();
+	});
+
 	it('cascades module selection and preserves navigation', () => {
 		const appNavigate = vi.fn();
 		useAppLayoutStore.getState().setPermissions(permissions);
