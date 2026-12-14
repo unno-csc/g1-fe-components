@@ -93,6 +93,11 @@ export interface IUserBusinessLine {
 	name: string;
 }
 
+export interface IUserCompany {
+	id: number;
+	name: string;
+}
+
 export interface IUserInformation {
 	identification: string;
 	identificationType: string;
@@ -102,6 +107,8 @@ export interface IUserInformation {
 	email: string;
 	roles: IUserRole[];
 	userId?: number;
+	companyId: number;
+	companies: IUserCompany[];
 }
 //--------------------------------------------------->
 // TODO: clean up this file after implementations starts
@@ -364,6 +371,10 @@ export interface IUserBusinessLine {
 	id: number;
 	name: string;
 }
+export interface IUserCompany {
+	id: number;
+	name: string;
+}
 
 export interface IUserInformation {
 	identification: string;
@@ -374,6 +385,8 @@ export interface IUserInformation {
 	email: string;
 	roles: IUserRole[];
 	userId?: number;
+	companyId: number;
+	companies: IUserCompany[];
 }
 export interface IProgramActions {
 	actions: IActions;
