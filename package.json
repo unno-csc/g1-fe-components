@@ -1,7 +1,7 @@
 {
 	"name": "@unno-csc/g1-fe-components",
 	"private": false,
-	"version": "0.0.95",
+	"version": "0.0.96",
 	"type": "module",
 	"exports": {
 		".": {
@@ -23,14 +23,15 @@
 		"*.css"
 	],
 	"scripts": {
-		"build": "yarn clean && tsc && vite build && yarn build:css",
+		"build": "rimraf dist && tsc && vite build && tailwindcss -m -i ./src/tailwind-entry.css -o ./dist/styles.css",
+		"prepublishOnly": "npm run build",
 		"build:css": "tailwindcss -m -i ./src/tailwind-entry.css -o ./dist/styles.css",
 		"clean": "rimraf dist",
 		"lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
 		"preview": "vite preview",
-		"storybook": "concurrently \"yarn storybook:css\" \"storybook dev -p 6006\"",
+		"storybook": "concurrently \"tailwindcss -w -i ./src/tailwind-entry.css -o ./src/index.css\" \"storybook dev -p 6006\"",
 		"storybook:css": "tailwindcss -w -i ./src/tailwind-entry.css -o ./src/index.css",
-		"build-storybook": "concurrently \"yarn build-storybook:css\" \"storybook build\"",
+		"build-storybook": "tailwindcss -m -i ./src/tailwind-entry.css -o ./src/index.css && storybook build",
 		"build-storybook:css": "tailwindcss -m -i ./src/tailwind-entry.css -o ./src/index.css",
 		"lint:fix": "eslint . --fix",
 		"tscheck": "tsc -p . --noEmit",
@@ -42,8 +43,8 @@
 		"test:coverage": "vitest --coverage",
 		"rebase-staging": "git checkout staging && git pull origin staging && git checkout develop && git rebase staging && git pull origin develop",
 		"create-package": "yarn build && yarn pack",
-		"build-package:staging": "vite build --mode package && yarn build:css",
-		"build-package:production": "vite build --mode package --no-sourcemap && yarn build:css",
+		"build-package:staging": "vite build --mode package && tailwindcss -m -i ./src/tailwind-entry.css -o ./dist/styles.css",
+		"build-package:production": "vite build --mode package --no-sourcemap && tailwindcss -m -i ./src/tailwind-entry.css -o ./dist/styles.css",
 		"clean:test": "rm -rf .cache node_modules/.cache coverage .vitest .jest tmp",
 		"clean:snapshots": "rimraf \"**/__snapshots__/*.snap\""
 	},
