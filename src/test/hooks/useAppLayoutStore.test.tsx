@@ -6,8 +6,8 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import CryptoJS from 'crypto-js';
 import { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAppLayoutSelectionPersistence } from './useAppLayoutSelectionPersistence';
-import { useAppLayoutStore } from './useAppLayoutStore';
+import { useAppLayoutSelectionPersistence } from '@/components/AppLayoutRefactor/components/store/useAppLayoutSelectionPersistence';
+import { useAppLayoutStore } from '@/components/AppLayoutRefactor/components/store/useAppLayoutStore';
 
 const createAgency = (id: number, subAgencyId: number, moduleId: number, submoduleId: number): IAgency => ({
 	id,
@@ -147,6 +147,24 @@ describe('useAppLayoutStore selection orchestration', () => {
 		expect(state.subAgency?.id).toBe(30);
 		expect(state.module?.id).toBe(301);
 		expect(state.currentSubmodule?.id).toBe(3010);
+	});
+
+	it('preserves currentCompany when setCompanyOptions receives empty options or ready=false', () => {
+		act(() => {
+			useAppLayoutStore.getState().setCompanyOptions(companyOptions, true);
+			useAppLayoutStore.getState().selectCompany('company-2');
+			useAppLayoutStore.getState().setCompanyOptions([], false);
+		});
+
+		expect(useAppLayoutStore.getState().companyOptionsReady).toBe(false);
+		expect(useAppLayoutStore.getState().currentCompany?.value).toBe('company-2');
+
+		act(() => {
+			useAppLayoutStore.getState().setCompanyOptions([], true);
+		});
+
+		expect(useAppLayoutStore.getState().currentCompany?.value).toBe('company-2');
+		expect(useAppLayoutStore.getState().selectionIds.companyValue).toBe('company-2');
 	});
 });
 

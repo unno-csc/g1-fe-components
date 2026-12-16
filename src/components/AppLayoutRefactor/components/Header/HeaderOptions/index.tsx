@@ -21,9 +21,11 @@ export interface IHeaderOptionsProps {
 export const HeaderOptions = ({ userActions, notifications, loadingAppLayout, optionsCompany, onCloseSession, menuItemsNavigate }: IHeaderOptionsProps) => {
 	const environment = useEnvironment();
 	return (
-		<div className="flex pl-2 pr-2 h-full min-h-0 min-w-0 flex-row items-center justify-between">
-			<ControlSidebarUI environment={environment} />
-			<ControlMultiCompanySelectorUI optionsCompany={optionsCompany} loadingAppLayout={loadingAppLayout} />
+		<div className="flex pl-2 pr-2 h-full min-h-0 min-w-0 flex-row items-center justify-between gap-2">
+			<div className="flex min-w-0 flex-row items-center gap-2">
+				<ControlSidebarUI environment={environment} />
+				<ControlMultiCompanySelectorUI optionsCompany={optionsCompany} loadingAppLayout={loadingAppLayout} />
+			</div>
 			<div className="flex min-w-0 flex-row gap-1">
 				<div className="flex min-w-0 flex-row gap-1">
 					<ControlBusinessLineSelectorUI loadingAppLayout={loadingAppLayout} menuItemsNavigate={menuItemsNavigate} />

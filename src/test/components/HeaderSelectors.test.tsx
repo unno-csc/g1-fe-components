@@ -1,11 +1,12 @@
+import { HEADER_SELECT_CLASSNAME, MOBILE_TREE_SELECT_CLASSNAME } from '@/constants';
 import { IAgency, IPermissions } from '@/interfaces';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useAppLayoutStore } from '../../store';
-import { ControlBusinessLineSelectorUI } from './ControlBusinessLineSelectorUI.view';
-import { ControlMultiCompanySelectorUI } from './ControlMultiCompanySelectorUI.view';
-import { ControlSubAgencySelectorUI, MultiCompanyTreeNode } from './ControlSubAgencySelectorUI.view';
+import { useAppLayoutStore } from '@/components/AppLayoutRefactor/components/store';
+import { ControlBusinessLineSelectorUI } from '@/components/AppLayoutRefactor/components/Header/HeaderOptions/ControlBusinessLineSelectorUI.view';
+import { ControlMultiCompanySelectorUI } from '@/components/AppLayoutRefactor/components/Header/HeaderOptions/ControlMultiCompanySelectorUI.view';
+import { ControlSubAgencySelectorUI, MultiCompanyTreeNode } from '@/components/AppLayoutRefactor/components/Header/HeaderOptions/ControlSubAgencySelectorUI.view';
 
 interface MockOption {
 	value: string | number;
@@ -18,14 +19,33 @@ interface MockSelectProps {
 	options?: MockOption[];
 	treeData?: MultiCompanyTreeNode[];
 	value?: string;
+	className?: string;
+	placement?: string;
+	disabled?: boolean;
+	loading?: boolean;
 	onChange?: (value: string) => void;
 	onSelect?: (value: string) => void;
 }
 
 vi.mock('antd', async importOriginal => {
 	const actual = (await importOriginal()) as object;
-	const MockSelect = ({ options = [], value, onChange }: MockSelectProps) => (
-		<select value={value ?? ''} onChange={event => onChange?.(event.target.value)}>
+	const MockSelect = ({
+		options = [],
+		value,
+		className,
+		placement,
+		disabled,
+		loading,
+		onChange,
+	}: MockSelectProps) => (
+		<select
+			value={value ?? ''}
+			className={className}
+			data-placement={placement}
+			data-loading={loading ? 'true' : undefined}
+			disabled={disabled}
+			onChange={event => onChange?.(event.target.value)}
+		>
 			<option value="" />
 			{options.map(option => (
 				<option key={String(option.value)} value={String(option.value)}>
@@ -127,18 +147,49 @@ describe('AppLayoutRefactor header selectors', () => {
 		expect(useAppLayoutStore.getState().currentCompany?.value).toBe('2');
 	});
 
-	it('shows the company name without a selector when there is only one company', () => {
+	it('shows the company name on desktop and an icon on mobile when there is only one company', () => {
 		const options = [{ label: 'Company 1', value: '1' }];
 		render(<ControlMultiCompanySelectorUI optionsCompany={options} loadingAppLayout={false} />);
 
 		expect(screen.getByText('Company 1')).toBeInTheDocument();
+		expect(screen.getByLabelText('Company 1')).toHaveClass('md:hidden');
 		expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
 	});
 
-	it('renders nothing when there are no companies', () => {
-		const { container } = render(<ControlMultiCompanySelectorUI optionsCompany={[]} loadingAppLayout={false} />);
+	it('applies header and mobile selector classes with bottomLeft placement for multi-company', () => {
+		const options = [
+			{ label: 'Company 1', value: '1' },
+			{ label: 'Company 2', value: '2' },
+		];
+		render(<ControlMultiCompanySelectorUI optionsCompany={options} loadingAppLayout={false} />);
 
-		expect(container).toBeEmptyDOMElement();
+		const selectors = screen.getAllByRole('combobox');
+		expect(selectors).toHaveLength(2);
+		expect(selectors[0]).toHaveClass(HEADER_SELECT_CLASSNAME);
+		expect(selectors[1]).toHaveClass(MOBILE_TREE_SELECT_CLASSNAME);
+		expect(selectors[1]).toHaveAttribute('data-placement', 'bottomLeft');
+	});
+
+	it('renders disabled selectors instead of unmounting when there are no companies and not loading', () => {
+		render(<ControlMultiCompanySelectorUI optionsCompany={[]} loadingAppLayout={false} />);
+
+		const selectors = screen.getAllByRole('combobox');
+		expect(selectors).toHaveLength(2);
+		for (const selector of selectors) {
+			expect(selector).toBeDisabled();
+			expect(selector).not.toHaveAttribute('data-loading', 'true');
+		}
+	});
+
+	it('shows disabled loading selectors instead of hiding while loading', () => {
+		render(<ControlMultiCompanySelectorUI optionsCompany={[]} loadingAppLayout={true} />);
+
+		const selectors = screen.getAllByRole('combobox');
+		expect(selectors).toHaveLength(2);
+		for (const selector of selectors) {
+			expect(selector).toBeDisabled();
+			expect(selector).toHaveAttribute('data-loading', 'true');
+		}
 	});
 
 	it('cascades module selection and preserves navigation', () => {

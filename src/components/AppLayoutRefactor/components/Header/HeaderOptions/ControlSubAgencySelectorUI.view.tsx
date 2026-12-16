@@ -9,7 +9,6 @@ import {
 	MOBILE_TREE_SELECT_CLASSNAME,
 	POPUP_STYLES,
 	SELECT_WRAPPER_CLASSNAME,
-	SELECT_WRAPPER_STYLE,
 	TREE_SELECT_CLASSNAME,
 	TREE_SELECT_POPUP_CLASSNAME,
 } from '@/constants';
@@ -176,7 +175,7 @@ export const ControlSubAgencySelectorUI = ({
 
 	return (
 		<>
-			<div className={`hidden md:block ${SELECT_WRAPPER_CLASSNAME}`} style={SELECT_WRAPPER_STYLE}>
+			<div className={`hidden md:block ${SELECT_WRAPPER_CLASSNAME}`}>
 				<TreeSelect<string>
 					{...treeSelectProps}
 					placeholder="Seleccione una agencia"

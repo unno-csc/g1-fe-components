@@ -18,7 +18,7 @@ export const ControlSidebarUI = ({ environment }: ControlSidebarUIProps) => {
         onClick={() => setOpen(!open)}
       />
       {environment !== 'PRODUCCION' && (
-        <div className="hidden items-center justify-center rounded-full border border-gray-100 px-3 py-1 md:flex">
+        <div className="hidden items-center justify-center rounded-full border border-gray-100 px-2 py-0.5 text-xs md:flex lg:px-3 lg:py-1 lg:text-sm">
           <strong className="text-white-100">{environment}</strong>
         </div>
       )}
@@ -27,7 +27,7 @@ export const ControlSidebarUI = ({ environment }: ControlSidebarUIProps) => {
           <img
             src={logoMotorsBlanco}
             alt="Motor 1"
-            className="h-full max-h-10 max-w-[150px] object-contain"
+            className="h-full max-h-8 max-w-[110px] object-contain lg:max-h-10 lg:max-w-[150px]"
           />
         </div>
       )}

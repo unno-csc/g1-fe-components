@@ -134,7 +134,7 @@ export const TREE_SELECT_POPUP_CLASSNAME =
 export const MOBILE_TREE_SELECT_CLASSNAME =
 	'w-8 h-8 cursor-pointer text-xs [&_.ant-select-selector]:!w-8 [&_.ant-select-selector]:!h-8 [&_.ant-select-selector]:!p-0 [&_.ant-select-selector]:!bg-white-100 [&_.ant-select-selector]:!border-gray-200 [&_.ant-select-selector]:!rounded-lg [&_.ant-select-selector]:!shadow-none [&_.ant-select-selector]:!cursor-pointer [&_.ant-select-selection-item]:!hidden [&_.ant-select-selection-placeholder]:!hidden [&_.ant-select-selection-search]:!hidden hover:[&_.ant-select-selector]:!border-warning hover:[&_.ant-select-selector]:!bg-white-100 [&.ant-select-focused_.ant-select-selector]:!border-warning [&.ant-select-focused_.ant-select-selector]:!bg-white-100';
 
-export const SELECT_WRAPPER_CLASSNAME = 'shrink-0';
+export const SELECT_WRAPPER_CLASSNAME = 'shrink-0 md:w-[clamp(120px,calc((100vw-280px)/3),168px)] lg:w-[200px]';
 export const SELECT_WRAPPER_STYLE = {
 	width: 'clamp(120px, calc((100vw - 300px) / 3), 200px)',
 } as const;
@@ -143,7 +143,7 @@ export const MOBILE_SELECT_WRAPPER_STYLE = { width: 32, height: 32 } as const;
 export const HEADER_STATIC_LABEL_CLASSNAME =
 	'h-8 items-center rounded-lg border border-solid border-gray-200 bg-white-100 px-2.5 text-xs font-medium text-gray-800';
 
-export const USER_INFO_WRAPPER_CLASSNAME = 'hidden min-w-0 max-w-[clamp(100px,calc((100vw-360px)/3),220px)] flex-col md:flex';
+export const USER_INFO_WRAPPER_CLASSNAME = 'hidden min-w-0 max-w-[160px] flex-col min-[960px]:flex lg:max-w-[220px]';
 
 export const POPUP_STYLES: TreeSelectProps['styles'] = {
 	popup: { root: { minWidth: 220, maxWidth: 'calc(100vw - 24px)', maxHeight: 280, padding: 4 } },
