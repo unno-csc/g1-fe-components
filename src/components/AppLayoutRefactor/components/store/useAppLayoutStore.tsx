@@ -226,14 +226,15 @@ export const useAppLayoutStore = create<AppLayoutStore>((set, get) => ({
 	},
 
 	setCompanyOptions: (companyOptions, ready = true) => {
-		const currentCompany = ready
+		const canResolve = ready && companyOptions.length > 0;
+		const currentCompany = canResolve
 			? resolveCompany(companyOptions, get().selectionIds.companyValue)
-			: undefined;
+			: get().currentCompany;
 		set(state => ({
 			companyOptions,
 			companyOptionsReady: ready,
 			currentCompany,
-			selectionIds: ready
+			selectionIds: canResolve
 				? { ...state.selectionIds, companyValue: optionValue(currentCompany) }
 				: state.selectionIds,
 		}));

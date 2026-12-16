@@ -9,7 +9,6 @@ import {
 	MOBILE_TREE_SELECT_CLASSNAME,
 	POPUP_STYLES,
 	SELECT_WRAPPER_CLASSNAME,
-	SELECT_WRAPPER_STYLE,
 } from '@/constants';
 import { IProgram } from '@/interfaces';
 
@@ -63,7 +62,7 @@ export const ControlBusinessLineSelectorUI = ({
 
 	return (
 		<>
-			<div className={`hidden md:block ${SELECT_WRAPPER_CLASSNAME}`} style={SELECT_WRAPPER_STYLE}>
+			<div className={`hidden md:block ${SELECT_WRAPPER_CLASSNAME}`}>
 				<Select
 					{...selectProps}
 					placeholder="Sin módulos asignados"
