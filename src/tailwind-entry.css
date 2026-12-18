@@ -607,7 +607,6 @@ body,
 	background-color: #ffffff;
 }
 
-/* Grouped headers (columns with children): rounding only on the first row and centered separators at 80% height */
 .itsa-table--grouped-head {
 	--itsa-head-separator-height: 80%;
 }

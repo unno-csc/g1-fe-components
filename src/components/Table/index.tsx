@@ -14,7 +14,6 @@ import { ISorterTable } from '@/interfaces';
 const DEFAULT_COLUMN_MIN_WIDTH = 140;
 const ACTIONS_COLUMN_WIDTH = 64;
 export interface ITableProps<T extends object> {
-	/** Acepta columnas simples y grupos con `children` (encabezado de varias filas). */
 	columns: TStrictTableGroupedColumnsType<T>;
 	data: T[];
 	rowKey: Extract<keyof T, string> | ((record: T) => React.Key);
@@ -218,7 +217,6 @@ export const Table = <T extends object>({
 	const getColumnsTotalWidth = (tableColumns: TStrictTableGroupedColumnsType<T>) =>
 		tableColumns.reduce((sum, col) => sum + getColumnWidth(col), 0);
 
-	// Calcular el scroll final asegurando que tenga 'x' cuando hay columnas fijas
 	const getFinalScroll = (tableColumns: TStrictTableGroupedColumnsType<T>) => {
 		const columnsWithFixed = tableColumns.some(col => col.fixed === 'left' || col.fixed === 'right');
 		const shouldForceScrollX = columnsWithFixed || showColumnActions;
