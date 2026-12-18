@@ -100,6 +100,12 @@ export type TStrictColumnType<T> = Omit<ColumnType<T>, 'dataIndex'> & {
 
 export type TStrictTableColumnsType<T> = TStrictColumnType<T>[];
 
+export type TStrictColumnGroupType<T> = Omit<ColumnType<T>, 'dataIndex' | 'render'> & {
+	children: TStrictTableColumnsType<T>;
+};
+
+export type TStrictTableGroupedColumnsType<T> = (TStrictColumnType<T> | TStrictColumnGroupType<T>)[];
+
 export interface ITableColumnAction<T = any> {
 	key: string;
 	title: string;

@@ -3242,6 +3242,36 @@ body,
   background-color: #ffffff;
 }
 
+/* Grouped headers (columns with children): rounding only on the first row and centered separators at 80% height */
+
+.itsa-table--grouped-head {
+  --itsa-head-separator-height: 80%;
+}
+
+.itsa-table--grouped-head .ant-table-thead > tr:not(:first-child) > th:first-child {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.itsa-table--grouped-head .ant-table-thead > tr:not(:first-child) > th:last-child {
+  border-top-right-radius: 0 !important;
+}
+
+.itsa-table--grouped-head .ant-table-thead > tr:not(:first-child) > th:last-child::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: var(--itsa-head-separator-height, 80%);
+  background-color: #ffffff;
+}
+
+.itsa-table--grouped-head .ant-table-thead > tr > th[colspan]:not([colspan="1"]) {
+  border-bottom: 1px solid #ffffff;
+}
+
 /* Hide body scrollbar but keep scrolling */
 
 .itsa-table--head-rounded .ant-table-body,

@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Table, type ITableProps } from '../../components/Table';
 import { DEFAULT_PAGINATION_CONFIG, OPTIONS_STATUS } from '../../constants';
 import { useTable } from '../../hooks/useTable/useTable';
-import { ITableColumnAction } from '../../types';
+import { ITableColumnAction, TStrictTableGroupedColumnsType } from '../../types';
 import { ColumnsType, TablePaginationConfig } from 'antd/es/table';
 import { Button } from '../../components/Button';
 import { FilterSelect } from '../../components/FilterSelect';
@@ -473,6 +473,34 @@ export const WithActionsDisabledPerRow: Story = {
 		docs: {
 			description: {
 				story: 'Deshabilita todo el Dropdown de acciones por fila; en este ejemplo, para age ≥ 50.',
+			},
+		},
+	},
+};
+
+const groupedColumns: TStrictTableGroupedColumnsType<ITablePersonData> = [
+	{ title: 'Name', dataIndex: 'name', key: 'name', width: 160 },
+	{
+		title: 'Details',
+		key: 'details',
+		align: 'center',
+		children: [
+			{ title: 'Age', dataIndex: 'age', key: 'age', width: 100, align: 'right' },
+			{ title: 'Address', dataIndex: 'address', key: 'address', width: 260 },
+		],
+	},
+];
+
+export const WithGroupedHeaders: Story = {
+	args: {
+		columns: groupedColumns,
+		bordered: true,
+	},
+	parameters: {
+		docs: {
+			description: {
+				story:
+					'Encabezados agrupados: una columna con `children` arma un encabezado de dos filas, con redondeo solo en la primera fila y separadores centrados al 80 % del alto.',
 			},
 		},
 	},

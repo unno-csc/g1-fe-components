@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ITableProps, Table } from '../../components/Table';
-import { ITableColumnAction, TStrictTableColumnsType } from '../../types';
+import { ITableColumnAction, TStrictTableColumnsType, TStrictTableGroupedColumnsType } from '../../types';
 
 vi.mock('@/hooks', async () => {
 	const actual = await vi.importActual<any>('@/hooks');
@@ -471,5 +471,55 @@ describe('Table component', () => {
 		await user.click(trigger!);
 
 		expect(await screen.findByText('Sin acciones disponibles')).toBeInTheDocument();
+	});
+
+	describe('grouped column headers', () => {
+		const groupedColumns: TStrictTableGroupedColumnsType<TestDataType> = [
+			{ title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
+			{
+				title: 'Persona',
+				key: 'person',
+				align: 'center',
+				children: [
+					{ title: 'Nombre', dataIndex: 'name', key: 'name', width: 100 },
+					{ title: 'Edad', dataIndex: 'age', key: 'age', width: 120 },
+				],
+			},
+		];
+
+		it('renders the group title over its children in a two-row header', () => {
+			const { container } = render(<Table {...defaultProps} columns={groupedColumns} />);
+
+			expect(container.querySelectorAll('.ant-table-thead > tr')).toHaveLength(2);
+
+			const groupHeader = screen.getAllByText('Persona')[0].closest('th');
+			expect(groupHeader).toHaveAttribute('colspan', '2');
+			expect(screen.getAllByText('Nombre')[0]).toBeInTheDocument();
+			expect(screen.getByText('Juan Pérez')).toBeInTheDocument();
+		});
+
+		it('adds the grouped header class only when a column has children', () => {
+			const { container: groupedContainer } = render(<Table {...defaultProps} columns={groupedColumns} />);
+			expect(groupedContainer.querySelector('.itsa-table--grouped-head')).toBeInTheDocument();
+
+			const { container: flatContainer } = render(<Table {...defaultProps} />);
+			expect(flatContainer.querySelector('.itsa-table--grouped-head')).not.toBeInTheDocument();
+			expect(flatContainer.querySelector('.itsa-table--head-rounded')).toBeInTheDocument();
+		});
+
+		it('sums the children widths when calculating the horizontal scroll', () => {
+			const { container } = render(
+				<Table
+					{...defaultProps}
+					columns={groupedColumns}
+					scroll={{ y: 300 }}
+					showColumnActions={true}
+					columnActions={[]}
+				/>,
+			);
+
+			const tables = Array.from(container.querySelectorAll('table'));
+			expect(tables.some(table => table.style.width === '364px')).toBe(true);
+		});
 	});
 });
