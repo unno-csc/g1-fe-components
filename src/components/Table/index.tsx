@@ -3,7 +3,7 @@ import { EActionType } from '@/enums';
 import { disabledActionButton, parseSorter } from '@/helpers/functions';
 import { useControlActions } from '@/hooks';
 import { useActionsUser, useAppLayoutStore } from '@/store';
-import { ITableColumnAction, TStrictColumnType, TStrictTableColumnsType } from '@/types';
+import { ITableColumnAction, TStrictColumnGroupType, TStrictColumnType, TStrictTableGroupedColumnsType } from '@/types';
 import { InfoCircleOutlined, MoreOutlined, ReloadOutlined } from '@ant-design/icons';
 import { Table as AntTable, TableProps as AntTableProps, Button, Dropdown, TablePaginationConfig, Modal } from 'antd';
 import { ColumnsType, FilterValue, SorterResult, TableCurrentDataSource, TableLocale } from 'antd/es/table/interface';
@@ -14,7 +14,7 @@ import { ISorterTable } from '@/interfaces';
 const DEFAULT_COLUMN_MIN_WIDTH = 140;
 const ACTIONS_COLUMN_WIDTH = 64;
 export interface ITableProps<T extends object> {
-	columns: TStrictTableColumnsType<T>;
+	columns: TStrictTableGroupedColumnsType<T>;
 	data: T[];
 	rowKey: Extract<keyof T, string> | ((record: T) => React.Key);
 	loading: boolean;
@@ -75,7 +75,10 @@ export const Table = <T extends object>({
 	const { actionsUser } = useActionsUser();
 	const finalPagination = showPagination ? paginationConfig : false;
 	const baseTableScopeClass = 'itsa-table--head-rounded';
-	const resolvedRootClassName = [baseTableScopeClass, rootClassName, className].filter(Boolean).join(' ');
+	const groupedHeadClass = columns.some(col => 'children' in col) ? 'itsa-table--grouped-head' : undefined;
+	const resolvedRootClassName = [baseTableScopeClass, groupedHeadClass, rootClassName, className]
+		.filter(Boolean)
+		.join(' ');
 
 	const [confirmModalState, setConfirmModalState] = useState<{
 		open: boolean;
@@ -137,7 +140,7 @@ export const Table = <T extends object>({
 		setConfirmModalState({ open: false, action: null, record: null });
 	};
 
-	const finalColumns = (): TStrictTableColumnsType<T> => {
+	const finalColumns = (): TStrictTableGroupedColumnsType<T> => {
 		if (showColumnActions) {
 			const actionsColumn: TStrictColumnType<T> = {
 				title: '',
@@ -204,15 +207,17 @@ export const Table = <T extends object>({
 		return columns;
 	};
 
-	const getColumnsTotalWidth = (tableColumns: TStrictTableColumnsType<T>) =>
-		tableColumns.reduce((sum, col) => {
-			if (typeof col.width === 'number') return sum + col.width;
-			if (col.key === 'actions') return sum + ACTIONS_COLUMN_WIDTH;
-			return sum + DEFAULT_COLUMN_MIN_WIDTH;
-		}, 0);
+	const getColumnWidth = (col: TStrictColumnType<T> | TStrictColumnGroupType<T>): number => {
+		if ('children' in col) return col.children.reduce((sum, child) => sum + getColumnWidth(child), 0);
+		if (typeof col.width === 'number') return col.width;
+		if (col.key === 'actions') return ACTIONS_COLUMN_WIDTH;
+		return DEFAULT_COLUMN_MIN_WIDTH;
+	};
 
-	// Calcular el scroll final asegurando que tenga 'x' cuando hay columnas fijas
-	const getFinalScroll = (tableColumns: TStrictTableColumnsType<T>) => {
+	const getColumnsTotalWidth = (tableColumns: TStrictTableGroupedColumnsType<T>) =>
+		tableColumns.reduce((sum, col) => sum + getColumnWidth(col), 0);
+
+	const getFinalScroll = (tableColumns: TStrictTableGroupedColumnsType<T>) => {
 		const columnsWithFixed = tableColumns.some(col => col.fixed === 'left' || col.fixed === 'right');
 		const shouldForceScrollX = columnsWithFixed || showColumnActions;
 
